@@ -1,0 +1,174 @@
+{% extends 'layout/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-page-container">
+    <div class="form-card">
+        <div class="form-card-header {% if is_edit %}edit{% endif %}">
+            <div class="form-icon">
+                {% if is_edit %}
+                <i class="fas fa-edit"></i>
+                {% else %}
+                <i class="fas fa-box"></i>
+                {% endif %}
+            </div>
+            <h1 class="form-title">{{ title }}</h1>
+            <p class="form-subtitle">
+                {% if is_edit %}
+                Update item details below
+                {% else %}
+                Enter item details below
+                {% endif %}
+            </p>
+        </div>
+
+        <form method="post" class="form-body">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label" for="id_name">Item Name</label>
+                <input type="text" name="name" id="id_name" class="form-control" 
+                       value="{{ item.name|default:'' }}" placeholder="Enter item name" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_sku">SKU</label>
+                <input type="text" name="sku" id="id_sku" class="form-control" 
+                       value="{{ item.sku|default:'' }}" placeholder="Enter SKU code" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_category">Category</label>
+                <select name="category" id="id_category" class="form-control">
+                    <option value="">-- Select Category --</option>
+                    {% for choice in categories %}
+                    <option value="{{ choice.id }}" {% if item.category.id == choice.id %}selected{% endif %}>
+                        {{ choice.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="id_unit">Unit</label>
+                    <input type="text" name="unit" id="id_unit" class="form-control" 
+                           value="{{ item.unit|default:'pcs' }}" placeholder="e.g., pcs, kg, box">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_min_stock">Min Stock</label>
+                    <input type="number" name="min_stock" id="id_min_stock" class="form-control" 
+                           value="{{ item.min_stock|default:'5' }}" min="0" placeholder="Minimum level">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_current_stock">Current Stock</label>
+                    <input type="number" name="current_stock" id="id_current_stock" class="form-control" 
+                           value="{{ item.current_stock|default:'0' }}" min="0" placeholder="Current quantity">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">
+                    {% if is_edit %}
+                    <i class="fas fa-save"></i> Update Item
+                    {% else %}
+                    <i class="fas fa-plus"></i> Create Item
+                    {% endif %}
+                </button>
+                <a href="{% url 'item_list' %}" class="btn btn-secondary btn-block">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-page-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: calc(100vh - 180px);
+    padding: 20px 0;
+}
+
+.form-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 550px;
+    overflow: hidden;
+}
+
+.form-card-header {
+    background: var(--gradient-1);
+    padding: 40px 32px;
+    text-align: center;
+    color: white;
+}
+
+.form-card-header.edit {
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 50%, #7dd3fc 100%);
+}
+
+.form-icon {
+    width: 64px;
+    height: 64px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+    backdrop-filter: blur(10px);
+}
+
+.form-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-subtitle {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.form-body {
+    padding: 32px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.field-error {
+    display: block;
+    color: var(--danger);
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.btn-block {
+    width: 100%;
+    justify-content: center;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

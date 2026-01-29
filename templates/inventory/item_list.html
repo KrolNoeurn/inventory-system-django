@@ -1,0 +1,239 @@
+{% extends 'layout/base.html' %}
+{% block title %}Items{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-title">Inventory Items</h1>
+        <p class="page-subtitle">Manage all your warehouse items</p>
+    </div>
+    <a href="{% url 'add_item' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Item
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">All Items ({{ items|length }})</h3>
+        <div class="search-box">
+            <form method="GET" action="{% url 'item_list' %}">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search items...">
+            </form>
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if items %}
+        <div class="table-container">
+            <table id="itemsTable">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Current Stock</th>
+                        <th>Min Stock</th>
+                        <th>Unit</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            <div class="item-cell">
+                                <span class="item-name">{{ item.name }}</span>
+                                <span class="item-sku">SKU: {{ item.sku }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if item.category %}
+                            <span class="badge badge-primary">{{ item.category.name }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong class="{% if item.current_stock <= item.min_stock %}text-warning{% endif %}">
+                                {{ item.current_stock }}
+                            </strong>
+                        </td>
+                        <td>{{ item.min_stock }}</td>
+                        <td>{{ item.unit }}</td>
+                        <td>
+                            {% if item.current_stock <= 0 %}
+                            <span class="badge badge-danger">Out of Stock</span>
+                            {% elif item.current_stock <= item.min_stock %}
+                            <span class="badge badge-warning">Low Stock</span>
+                            {% else %}
+                            <span class="badge badge-success">In Stock</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'edit_item' item.id %}" class="action-btn edit" title="Edit Item">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'stock_in' %}?item={{ item.id }}" class="action-btn stock-in" title="Stock In">
+                                    <i class="fas fa-arrow-down"></i>
+                                </a>
+                                <a href="{% url 'stock_out' %}?item={{ item.id }}" class="action-btn stock-out" title="Stock Out">
+                                    <i class="fas fa-arrow-up"></i>
+                                </a>
+                                <a href="{% url 'delete_item' item.id %}" class="action-btn delete" title="Delete Item">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            {% if query %}
+            <h3>No items found</h3>
+            <p>Your search "{{ query }}" did not match any items.</p>
+            <a href="{% url 'item_list' %}" class="btn btn-secondary">Clear Search</a>
+            {% else %}
+            <h3>No items yet</h3>
+            <p>Start by adding your first inventory item</p>
+            <a href="{% url 'add_item' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add First Item
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.page-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-400);
+}
+
+.search-box input {
+    padding: 10px 16px 10px 40px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 14px;
+    width: 250px;
+    transition: all 0.2s ease;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.item-cell {
+    display: flex;
+    flex-direction: column;
+}
+
+.item-name {
+    font-weight: 600;
+    color: var(--gray-800);
+}
+
+.item-sku {
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+.text-warning {
+    color: var(--warning);
+}
+
+.text-muted {
+    color: var(--gray-400);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.action-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--gray-200);
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--gray-600);
+    text-decoration: none;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.action-btn.edit:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.action-btn.stock-in:hover {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+}
+
+.action-btn.stock-out:hover {
+    background: var(--warning);
+    border-color: var(--warning);
+    color: white;
+}
+
+.action-btn.delete:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--gray-500);
+}
+
+.empty-state i {
+    font-size: 64px;
+    opacity: 0.2;
+    margin-bottom: 20px;
+}
+
+.empty-state h3 {
+    color: var(--gray-700);
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    margin-bottom: 24px;
+}
+</style>
+{% endblock %}

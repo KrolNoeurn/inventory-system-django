@@ -1,0 +1,123 @@
+{% extends 'layout/base.html' %}
+{% block title %}Purchase History{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-title">Purchase History</h1>
+        <p class="page-subtitle">Manage supplier purchases and returns</p>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'purchase_in' %}" class="btn btn-primary">
+            <i class="fas fa-shopping-cart"></i> New Purchase
+        </a>
+        <a href="{% url 'return_to_supplier' %}" class="btn btn-secondary">
+            <i class="fas fa-undo"></i> Return to Supplier
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">All Purchases & Returns ({{ purchases|length }})</h3>
+        <div class="search-box">
+            <form method="GET" action="{% url 'purchase_list' %}">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search purchases...">
+            </form>
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if purchases %}
+        <div class="table-container">
+            <table id="purchasesTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Item</th>
+                        <th>Supplier</th>
+                        <th>Quantity</th>
+                        <th>Total Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in purchases %}
+                    <tr>
+                        <td>{{ p.date|date:"Y-m-d" }}</td>
+                        <td>
+                            {% if p.type == 'IN' %}
+                            <span class="badge badge-primary"><i class="fas fa-arrow-down"></i> Purchase</span>
+                            {% else %}
+                            <span class="badge badge-warning"><i class="fas fa-undo"></i> Return</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="item-cell">
+                                <span class="item-name">{{ p.item.name }}</span>
+                                <span class="item-sku">{{ p.item.sku }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if p.supplier %}
+                            {{ p.supplier.name }}
+                            {% else %}
+                            <span class="text-muted">{{ p.supplier_customer }}</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ p.quantity }}</strong></td>
+                        <td>${{ p.total_amount }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'edit_purchase' p.id %}" class="action-btn edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'delete_purchase' p.id %}" class="action-btn delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            {% if query %}
+            <h3>No results found</h3>
+            <p>Your search "{{ query }}" didn't match any records.</p>
+            <a href="{% url 'purchase_list' %}" class="btn btn-secondary">Clear Search</a>
+            {% else %}
+            <h3>No purchase records</h3>
+            <p>Purchases and returns will appear here.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+/* Reusing styles */
+.page-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+.header-actions { display: flex; gap: 12px; }
+.search-box { position: relative; }
+.search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray-400); }
+.search-box input { padding: 10px 16px 10px 40px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 14px; width: 250px; transition: all 0.2s ease; }
+.search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+.item-cell { display: flex; flex-direction: column; }
+.item-name { font-weight: 600; color: var(--gray-800); }
+.item-sku { font-size: 12px; color: var(--gray-500); }
+.action-buttons { display: flex; gap: 8px; }
+.action-btn { width: 36px; height: 36px; border: 1px solid var(--gray-200); background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; color: var(--gray-600); text-decoration: none; }
+.action-btn:hover { transform: translateY(-2px); }
+.action-btn.edit:hover { background: var(--primary); border-color: var(--primary); color: white; }
+.action-btn.delete:hover { background: var(--danger); border-color: var(--danger); color: white; }
+.empty-state { text-align: center; padding: 80px 24px; color: var(--gray-500); }
+.empty-state i { font-size: 64px; opacity: 0.2; margin-bottom: 20px; }
+.empty-state h3 { margin-bottom: 8px; color: var(--gray-700); }
+.text-muted { color: var(--gray-400); }
+</style>
+{% endblock %}

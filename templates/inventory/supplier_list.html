@@ -1,0 +1,255 @@
+{% extends 'layout/base.html' %}
+{% block title %}Suppliers{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1 class="page-title">Suppliers</h1>
+    <p class="page-subtitle">Manage all your suppliers and vendors</p>
+  </div>
+  <a href="{% url 'add_supplier' %}" class="btn btn-primary">
+    <i class="fas fa-plus"></i> Add Supplier
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">All Suppliers ({{ suppliers|length }})</h3>
+        <div class="search-box">
+            <form method="GET" action="{% url 'supplier_list' %}">
+                <i class="fas fa-search"></i>
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ query|default:'' }}"
+                    placeholder="Search suppliers..."
+                />
+            </form>
+        </div>
+    </div>
+  <div class="card-body" style="padding: 0">
+    {% if suppliers %}
+    <div class="table-container">
+      <table id="suppliersTable">
+        <thead>
+          <tr>
+            <th>Supplier</th>
+            <th>Contact Person</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for supplier in suppliers %}
+          <tr>
+            <td>
+              <div class="supplier-cell">
+                <div class="supplier-avatar">
+                  {{ supplier.name|first|upper }}
+                </div>
+                <div class="supplier-info">
+                  <span class="supplier-name">{{ supplier.name }}</span>
+                  {% if supplier.address %}
+                  <span class="supplier-address"
+                    >{{ supplier.address|truncatewords:5 }}</span
+                  >
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td>{{ supplier.contact_person|default:"-" }}</td>
+            <td>
+              {% if supplier.email %}
+              <a href="mailto:{{ supplier.email }}" class="email-link"
+                >{{ supplier.email }}</a
+              >
+              {% else %} - {% endif %}
+            </td>
+            <td>
+              {% if supplier.phone %}
+              <a href="tel:{{ supplier.phone }}" class="phone-link"
+                >{{ supplier.phone }}</a
+              >
+              {% else %} - {% endif %}
+            </td>
+            <td>
+              <div class="action-buttons">
+                <a
+                  href="{% url 'edit_supplier' supplier.id %}"
+                  class="action-btn edit"
+                  title="Edit Supplier"
+                >
+                  <i class="fas fa-edit"></i>
+                </a>
+                <a
+                  href="{% url 'delete_supplier' supplier.id %}"
+                  class="action-btn delete"
+                  title="Delete Supplier"
+                >
+                  <i class="fas fa-trash"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-truck"></i>
+      {% if query %}
+            <h3>No suppliers found</h3>
+            <p>Your search "{{ query }}" did not match any suppliers.</p>
+            <a href="{% url 'supplier_list' %}" class="btn btn-secondary">Clear Search</a>
+            {% else %}
+      <h3>No suppliers yet</h3>
+      <p>Start by adding your first supplier</p>
+      <a href="{% url 'add_supplier' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add First Supplier
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .page-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .search-box {
+    position: relative;
+  }
+
+  .search-box i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-400);
+  }
+
+  .search-box input {
+    padding: 10px 16px 10px 40px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 14px;
+    width: 250px;
+    transition: all 0.2s ease;
+  }
+
+  .search-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  }
+
+  .supplier-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .supplier-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--gradient-1);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .supplier-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .supplier-name {
+    font-weight: 600;
+    color: var(--gray-800);
+  }
+
+  .supplier-address {
+    font-size: 12px;
+    color: var(--gray-500);
+  }
+
+  .email-link,
+  .phone-link {
+    color: var(--primary);
+    text-decoration: none;
+  }
+
+  .email-link:hover,
+  .phone-link:hover {
+    text-decoration: underline;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .action-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--gray-200);
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--gray-600);
+    text-decoration: none;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .action-btn.edit:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+  }
+
+  .action-btn.delete:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: white;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--gray-500);
+  }
+
+  .empty-state i {
+    font-size: 64px;
+    opacity: 0.2;
+    margin-bottom: 20px;
+  }
+
+  .empty-state h3 {
+    color: var(--gray-700);
+    margin-bottom: 8px;
+  }
+
+  .empty-state p {
+    margin-bottom: 24px;
+  }
+</style>
+{% endblock %}

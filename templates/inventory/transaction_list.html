@@ -1,0 +1,191 @@
+{% extends 'layout/base.html' %}
+{% block title %}Transaction History{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-title">Transaction History</h1>
+        <p class="page-subtitle">View and manage stock movements (In/Out)</p>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'stock_in' %}" class="btn btn-primary">
+            <i class="fas fa-arrow-down"></i> Stock In
+        </a>
+        <a href="{% url 'stock_out' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-up"></i> Stock Out
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">All Transactions ({{ transactions|length }})</h3>
+        <div class="search-box">
+            <form method="GET" action="{% url 'transaction_list' %}">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search transactions...">
+            </form>
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if transactions %}
+        <div class="table-container">
+            <table id="txTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Item</th>
+                        <th>Quantity</th>
+                        <th>Reference</th>
+                        <th>Remarks</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                    <tr>
+                        <td>{{ tx.date|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            {% if tx.type == 'IN' %}
+                            <span class="badge badge-success"><i class="fas fa-arrow-down"></i> IN</span>
+                            {% else %}
+                            <span class="badge badge-warning"><i class="fas fa-arrow-up"></i> OUT</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="item-cell">
+                                <span class="item-name">{{ tx.item.name }}</span>
+                                <span class="item-sku">{{ tx.item.sku }}</span>
+                            </div>
+                        </td>
+                        <td><strong>{{ tx.quantity }}</strong></td>
+                        <td>{{ tx.reference|default:"-" }}</td>
+                        <td>{{ tx.remarks|default:"-" }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'edit_transaction' tx.id %}" class="action-btn edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'delete_transaction' tx.id %}" class="action-btn delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-exchange-alt"></i>
+            {% if query %}
+            <h3>No results found</h3>
+            <p>Your search "{{ query }}" didn't match any transactions.</p>
+            <a href="{% url 'transaction_list' %}" class="btn btn-secondary">Clear Search</a>
+            {% else %}
+            <h3>No transactions found</h3>
+            <p>Stock movements will appear here.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+/* Reusing styles from item_list via copy-paste or assuming common css file if I extracted it. 
+   Since I didn't extract it, I will duplicate crucial styles or rely on base.html if I moved them there.
+   Wait, item_list had local styles. I should include them here too for consistency. 
+*/
+.page-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+.header-actions {
+    display: flex;
+    gap: 12px;
+}
+.search-box {
+    position: relative;
+}
+.search-box i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-400);
+}
+.search-box input {
+    padding: 10px 16px 10px 40px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 14px;
+    width: 250px;
+    transition: all 0.2s ease;
+}
+.search-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+.item-cell {
+    display: flex;
+    flex-direction: column;
+}
+.item-name {
+    font-weight: 600;
+    color: var(--gray-800);
+}
+.item-sku {
+    font-size: 12px;
+    color: var(--gray-500);
+}
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+.action-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--gray-200);
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--gray-600);
+    text-decoration: none;
+}
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+.action-btn.edit:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+.action-btn.delete:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: white;
+}
+.empty-state {
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--gray-500);
+}
+.empty-state i {
+    font-size: 64px;
+    opacity: 0.2;
+    margin-bottom: 20px;
+}
+.empty-state h3 {
+    margin-bottom: 8px; color: var(--gray-700);
+}
+</style>
+{% endblock %}

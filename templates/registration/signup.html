@@ -1,0 +1,311 @@
+{% extends 'layout/base.html' %}
+{% block title %}Sign Up{% endblock %}
+
+{% block auth_content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">
+                <i class="fas fa-warehouse"></i>
+            </div>
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-subtitle">Join WMS Pro to manage your warehouse</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="auth-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Please correct the errors below.</span>
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label class="form-label" for="id_username">Username</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" id="id_username" class="form-control" placeholder="Enter your username" required autofocus value="{{ form.username.value|default:'' }}">
+                </div>
+                {% if form.username.errors %}
+                <span class="field-error">{{ form.username.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_password1">Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password1" id="id_password1" class="form-control" placeholder="Create a password" required>
+                </div>
+                {% if form.password1.errors %}
+                <span class="field-error">{{ form.password1.errors.0 }}</span>
+                {% endif %}
+                <div class="password-hints">
+                    <span>• At least 8 characters</span>
+                    <span>• Can't be too similar to your username</span>
+                    <span>• Can't be a commonly used password</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_password2">Confirm Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password2" id="id_password2" class="form-control" placeholder="Confirm your password" required>
+                </div>
+                {% if form.password2.errors %}
+                <span class="field-error">{{ form.password2.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i>
+                Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+        </div>
+    </div>
+
+    <div class="auth-visual">
+        <div class="visual-content">
+            <h2>Warehouse Management<br>Made Simple</h2>
+            <p>Track inventory, manage stock levels, and streamline your warehouse operations with our professional management system.</p>
+            <div class="visual-features">
+                <div class="visual-feature">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Real-time Analytics</span>
+                </div>
+                <div class="visual-feature">
+                    <i class="fas fa-box"></i>
+                    <span>Stock Management</span>
+                </div>
+                <div class="visual-feature">
+                    <i class="fas fa-bell"></i>
+                    <span>Low Stock Alerts</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+        min-height: 100vh;
+    }
+
+    .auth-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 100vh;
+    }
+
+    .auth-card {
+        background: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px 80px;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .auth-logo {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+        font-size: 32px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+    }
+
+    .auth-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
+    }
+
+    .auth-subtitle {
+        color: #64748b;
+        font-size: 15px;
+    }
+
+    .auth-form {
+        max-width: 400px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .auth-error {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+        padding: 14px 18px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-wrapper i {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .input-wrapper .form-control {
+        padding-left: 48px;
+    }
+
+    .field-error {
+        display: block;
+        color: #dc2626;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .password-hints {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .password-hints span {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    .btn-block {
+        width: 100%;
+        padding: 14px 24px;
+        font-size: 15px;
+        margin-top: 24px;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 32px;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .auth-footer a {
+        color: #6366f1;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .auth-visual {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-visual::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%);
+        animation: pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .visual-content {
+        position: relative;
+        z-index: 1;
+        color: white;
+        text-align: center;
+        max-width: 500px;
+    }
+
+    .visual-content h2 {
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 20px;
+    }
+
+    .visual-content p {
+        font-size: 17px;
+        opacity: 0.9;
+        line-height: 1.7;
+        margin-bottom: 40px;
+    }
+
+    .visual-features {
+        display: flex;
+        gap: 24px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .visual-feature {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 16px 24px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .visual-feature i {
+        font-size: 18px;
+        color: #a78bfa;
+    }
+
+    @media (max-width: 1024px) {
+        .auth-container {
+            grid-template-columns: 1fr;
+        }
+
+        .auth-visual {
+            display: none;
+        }
+
+        .auth-card {
+            padding: 40px 24px;
+        }
+    }
+</style>
+{% endblock %}

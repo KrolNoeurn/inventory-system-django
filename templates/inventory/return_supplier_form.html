@@ -1,0 +1,64 @@
+{% extends 'layout/base.html' %}
+{% block title %}Return to Supplier{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Return Items to Supplier</h1>
+    <p class="page-subtitle">Record a return of items to a supplier and decrease stock.</p>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h3 class="card-title">Return Details</h3>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">Item to Return</label>
+                <select name="item" class="form-control" required>
+                    <option value="">Select Item...</option>
+                    {% for item in items %}
+                    <option value="{{ item.id }}">{{ item.name }} (Current: {{ item.current_stock }} {{ item.unit }})</option>
+                    {% endfor %}
+                </select>
+                <small style="color: var(--gray-500); margin-top: 4px; display: block;">Only items with stock > 0 should be returned.</small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Quantity</label>
+                <input type="number" name="quantity" class="form-control" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Supplier</label>
+                <select name="supplier" class="form-control" required>
+                    <option value="">Select Supplier...</option>
+                    {% for supplier in suppliers %}
+                    <option value="{{ supplier.id }}">{{ supplier.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Refund Amount ($)</label>
+                <input type="number" name="amount" class="form-control" step="0.01" min="0" value="0.00" required>
+                <small style="color: var(--gray-500);">Enter the amount being refunded/credited.</small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Remarks / Reason</label>
+                <textarea name="remarks" class="form-control" rows="3" placeholder="e.g. Damaged goods, Wrong item sent"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center;">
+                    <i class="fas fa-undo"></i> Process Return
+                </button>
+                <a href="{% url 'purchase_list' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

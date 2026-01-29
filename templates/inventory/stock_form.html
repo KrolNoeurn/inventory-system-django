@@ -1,0 +1,127 @@
+{% extends 'layout/base.html' %}
+{% block title %}Stock {{ type }}{% endblock %}
+
+{% block content %}
+<div class="form-page-container">
+    <div class="form-card">
+        <div class="form-card-header {% if type == 'IN' %}success{% else %}danger{% endif %}">
+            <div class="form-icon">
+                <i class="fas fa-{% if type == 'IN' %}arrow-down{% else %}arrow-up{% endif %}"></i>
+            </div>
+            <h1 class="form-title">Stock {{ type }}</h1>
+            <p class="form-subtitle">{% if type == 'IN' %}Add stock to inventory{% else %}Remove stock from inventory{% endif %}</p>
+        </div>
+
+        <form method="post" class="form-body">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Select Item</label>
+                <select name="item" class="form-control" required>
+                    <option value="">-- Select Item --</option>
+                    {% for item in items %}
+                    <option value="{{ item.id }}">{{ item.name }} (Stock: {{ item.current_stock }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Quantity</label>
+                <input type="number" name="quantity" class="form-control" min="1" placeholder="Enter quantity" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Reference</label>
+                <input type="text" name="reference" class="form-control" placeholder="e.g., PO-12345">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Remarks</label>
+                <textarea name="remarks" class="form-control" rows="3" placeholder="Optional notes..."></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn {% if type == 'IN' %}btn-success{% else %}btn-danger{% endif %} btn-block">
+                    <i class="fas fa-{% if type == 'IN' %}arrow-down{% else %}arrow-up{% endif %}"></i>
+                    Confirm Stock {{ type }}
+                </button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-block">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-page-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: calc(100vh - 180px);
+    padding: 20px 0;
+}
+
+.form-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 500px;
+    overflow: hidden;
+}
+
+.form-card-header {
+    background: var(--gradient-1);
+    padding: 40px 32px;
+    text-align: center;
+    color: white;
+}
+
+.form-card-header.success {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 50%, #6ee7b7 100%);
+}
+
+.form-card-header.danger {
+    background: linear-gradient(135deg, #ef4444 0%, #f87171 50%, #fca5a5 100%);
+}
+
+.form-icon {
+    width: 64px;
+    height: 64px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+    backdrop-filter: blur(10px);
+}
+
+.form-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-subtitle {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.form-body {
+    padding: 32px;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.btn-block {
+    width: 100%;
+    justify-content: center;
+}
+</style>
+{% endblock %}

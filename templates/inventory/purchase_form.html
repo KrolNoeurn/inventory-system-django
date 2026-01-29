@@ -1,0 +1,215 @@
+{% extends 'layout/base.html' %}
+{% block title %}Purchase {{ type }}{% endblock %}
+
+{% block content %}
+<div class="form-page-container">
+    <div class="form-card">
+        <div class="form-card-header secondary">
+            <div class="form-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <h1 class="form-title">Purchase {{ type }}</h1>
+            <p class="form-subtitle">Record a new purchase transaction</p>
+        </div>
+
+        <form method="post" class="form-body">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Select Item *</label>
+                <select name="item" class="form-control" required>
+                    <option value="">-- Select Item --</option>
+                    {% for item in items %}
+                    <option value="{{ item.id }}">{{ item.name }} ({{ item.sku }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Select Supplier *</label>
+                <div class="select-with-action">
+                    <select name="supplier" class="form-control" required>
+                        <option value="">-- Select Supplier --</option>
+                        {% for supplier in suppliers %}
+                        <option value="{{ supplier.id }}">{{ supplier.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <a href="{% url 'add_supplier' %}" class="btn-add-new" title="Add New Supplier">
+                        <i class="fas fa-plus"></i>
+                    </a>
+                </div>
+                {% if not suppliers %}
+                <span class="field-hint">
+                    <i class="fas fa-info-circle"></i>
+                    No suppliers yet. <a href="{% url 'add_supplier' %}">Add a supplier</a> first.
+                </span>
+                {% endif %}
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Quantity *</label>
+                    <input type="number" name="quantity" class="form-control" min="1" placeholder="Enter quantity" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total Amount *</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">$</span>
+                        <input type="number" name="amount" class="form-control with-icon" step="0.01" min="0" placeholder="0.00" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-check"></i> Record Purchase
+                </button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-block">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-page-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: calc(100vh - 180px);
+    padding: 20px 0;
+}
+
+.form-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 500px;
+    overflow: hidden;
+}
+
+.form-card-header {
+    background: var(--gradient-1);
+    padding: 40px 32px;
+    text-align: center;
+    color: white;
+}
+
+.form-card-header.secondary {
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 50%, #7dd3fc 100%);
+}
+
+.form-icon {
+    width: 64px;
+    height: 64px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+    backdrop-filter: blur(10px);
+}
+
+.form-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-subtitle {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.form-body {
+    padding: 32px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.select-with-action {
+    display: flex;
+    gap: 8px;
+}
+
+.select-with-action select {
+    flex: 1;
+}
+
+.btn-add-new {
+    width: 48px;
+    height: 48px;
+    background: var(--primary);
+    color: white;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-add-new:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.field-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--gray-500);
+    margin-top: 8px;
+}
+
+.field-hint a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.field-hint a:hover {
+    text-decoration: underline;
+}
+
+.input-with-icon {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-500);
+    font-weight: 600;
+}
+
+.form-control.with-icon {
+    padding-left: 40px;
+}
+
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.btn-block {
+    width: 100%;
+    justify-content: center;
+}
+
+@media (max-width: 500px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

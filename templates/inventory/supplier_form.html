@@ -1,0 +1,160 @@
+{% extends 'layout/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-page-container">
+    <div class="form-card">
+        <div class="form-card-header {% if is_edit %}edit{% endif %}">
+            <div class="form-icon">
+                {% if is_edit %}
+                <i class="fas fa-edit"></i>
+                {% else %}
+                <i class="fas fa-truck"></i>
+                {% endif %}
+            </div>
+            <h1 class="form-title">{{ title }}</h1>
+            <p class="form-subtitle">
+                {% if is_edit %}
+                Update supplier information
+                {% else %}
+                Enter supplier details below
+                {% endif %}
+            </p>
+        </div>
+
+        <form method="post" class="form-body">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label" for="name">Supplier Name *</label>
+                <input type="text" name="name" id="name" class="form-control" 
+                       value="{{ supplier.name|default:'' }}" placeholder="Enter company name" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="contact_person">Contact Person</label>
+                <input type="text" name="contact_person" id="contact_person" class="form-control" 
+                       value="{{ supplier.contact_person|default:'' }}" placeholder="Enter contact name">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" name="email" id="email" class="form-control" 
+                           value="{{ supplier.email|default:'' }}" placeholder="supplier@company.com">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input type="text" name="phone" id="phone" class="form-control" 
+                           value="{{ supplier.phone|default:'' }}" placeholder="+1 234 567 890">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="address">Address</label>
+                <textarea name="address" id="address" class="form-control" rows="3" 
+                          placeholder="Enter full address">{{ supplier.address|default:'' }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">
+                    {% if is_edit %}
+                    <i class="fas fa-save"></i> Update Supplier
+                    {% else %}
+                    <i class="fas fa-plus"></i> Create Supplier
+                    {% endif %}
+                </button>
+                <a href="{% url 'supplier_list' %}" class="btn btn-secondary btn-block">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-page-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: calc(100vh - 180px);
+    padding: 20px 0;
+}
+
+.form-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 550px;
+    overflow: hidden;
+}
+
+.form-card-header {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 50%, #c4b5fd 100%);
+    padding: 40px 32px;
+    text-align: center;
+    color: white;
+}
+
+.form-card-header.edit {
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 50%, #7dd3fc 100%);
+}
+
+.form-icon {
+    width: 64px;
+    height: 64px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+    backdrop-filter: blur(10px);
+}
+
+.form-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-subtitle {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.form-body {
+    padding: 32px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.btn-block {
+    width: 100%;
+    justify-content: center;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

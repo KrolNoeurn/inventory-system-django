@@ -1,0 +1,30 @@
+{% extends 'layout/base.html' %}
+{% block title %}Delete Transaction{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 40px auto;">
+    <div class="card-header">
+        <h3 class="card-title text-danger">Confirm Deletion</h3>
+    </div>
+    <div class="card-body">
+        <p>Are you sure you want to delete this transaction?</p>
+        
+        <div style="background: var(--gray-50); padding: 12px; border-radius: 8px; margin: 16px 0;">
+            <p><strong>Item:</strong> {{ transaction.item.name }}</p>
+            <p><strong>Type:</strong> {{ transaction.get_type_display }}</p>
+            <p><strong>Quantity:</strong> {{ transaction.quantity }}</p>
+            <p><strong>Date:</strong> {{ transaction.date }}</p>
+        </div>
+
+        <p class="text-danger"><strong>Warning:</strong> This will also revert the stock change made by this transaction.</p>
+
+        <form method="post" style="margin-top: 24px; display: flex; gap: 12px;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary" style="background: var(--danger); box-shadow: none; flex: 1; justify-content: center;">
+                Yes, Delete
+            </button>
+            <a href="{% url 'transaction_list' %}" class="btn btn-secondary" style="flex: 1; justify-content: center;">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
